@@ -1,0 +1,69 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Hermes Lab · Hermes Agent 入门课</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#152e35;background:#f7faf9;font:16px/1.65 Arial,"Microsoft YaHei",sans-serif}main,nav,article{width:min(1140px,91%);margin:auto}header{background:white}nav,.row{display:flex;align-items:center;gap:22px}nav{height:72px}b.brand{font:bold 23px Arial;margin-right:auto;display:flex;align-items:center;gap:11px}.logo{background:#15393c;color:#71f2bf;padding:7px;border-radius:10px;font:bold 19px monospace}button,a{color:inherit;cursor:pointer;text-decoration:none;border:0;background:none;font:600 15px inherit;font-family:inherit;font-size:15px;padding:8px}button:hover,a:hover{color:#008460}.primary{background:#123c39;color:white;padding:13px 26px;border-radius:10px;font-weight:bold;box-shadow:0 4px #072a26}.primary:hover{background:#066951;color:white}section{position:relative;background:linear-gradient(#8de0f9,#d4f7fa 68%,#ffffd6);overflow:hidden}canvas{width:100%;height:100%;position:absolute;image-rendering:pixelated}article{position:relative;padding:63px 0 86px;pointer-events:none}article button{pointer-events:auto}small{font:bold 14px monospace;letter-spacing:1px;color:#096950}h1{font-size:clamp(38px,4.6vw,68px);line-height:1.15;letter-spacing:-2px;margin:15px 0}article p{font-size:18px;margin:0 0 28px}main{padding:36px 0 65px}.row{justify-content:space-between;flex-wrap:wrap;gap:10px}h2{margin:0;font-size:27px}.track{display:inline-block;background:#dbe7e4;width:140px;height:9px;border-radius:9px;overflow:hidden}#bar{height:100%;background:#0aa77d}#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:19px;margin:22px 0}.card,aside,dialog{background:white;border:1px solid #dbe5e3;border-radius:17px;padding:24px;text-align:left;color:inherit}.card{transition:.2s;box-shadow:0 4px 8px #15383b04}.card:hover{transform:translateY(-4px);border-color:#35b89a;box-shadow:0 9px 22px #13504a12;color:inherit}svg{width:47px;height:47px;padding:10px;border-radius:13px}h3{font-size:21px;margin:16px 0 6px}.card p,dialog p{margin:6px 0 14px;color:#53666d;line-height:1.75;font-size:16px}.card p{min-height:56px}.card footer{border-top:1px solid #eef2f1;padding-top:14px;font:14px monospace;color:#497077}aside{padding:17px 22px}dialog{width:min(560px,95%);max-height:88dvh;padding:28px}dialog::backdrop{background:#09272d77;backdrop-filter:blur(5px)}dialog button:not(.primary),dialog a{border-radius:9px;background:#eef6f4;margin:4px;padding:10px;display:inline-block}#close{float:right}pre{background:#142f37;color:#90f9cc;white-space:pre-wrap;padding:16px;border-radius:10px}input{font:inherit;padding:10px;width:100%}#feedback{color:#08745b}label{display:block;margin:16px 0}label input{width:auto}button:disabled{opacity:.42;cursor:default}#sound{position:absolute;right:2%;bottom:16px;background:#ffffffcf;border-radius:10px;font:bold 15px monospace}
+@media(max-width:850px){#grid{grid-template-columns:repeat(2,1fr)}nav{gap:6px}article{padding:40px 0 170px}article p{font-size:16px;max-width:64%}}
+@media(max-width:610px){#grid{grid-template-columns:1fr}nav{height:62px}nav a{display:none}b.brand{font-size:18px;gap:5px}nav button{font-size:14px;padding:5px}article{padding:34px 0 200px}article p{max-width:95%;margin-bottom:16px}h1{font-size:8.8vw}.track{width:68px}h2{font-size:22px}.card p{min-height:0}dialog{padding:18px}}
+</style>
+<header><nav><b class=brand><span class=logo>&gt;_</span>Hermes Lab</b><button onclick="learn()">学习路线</button><button onclick="lab()">模拟终端</button><a target=_blank href="https://hermes-agent.nousresearch.com/docs/">官方文档 ↗</a></nav></header>
+<section><canvas id=sky aria-hidden=true></canvas><article><small>✦ HERMES ACADEMY</small><h1>Hermes Agent 入门课</h1><p>从安装到工具调用，跟着 6 个实战任务学会使用 AI 智能体。</p><button class=primary id=start onclick="lesson(next())">开始学习</button></article><button id=sound aria-label="切换背景动画"></button></section>
+<main id=pathway><div class=row><h2>学习路线</h2><div class=row><span id=count></span><div class=track><div id=bar></div></div></div></div><div id=grid></div><aside class=row><b>选读 · Learning Path</b><a href="https://hermes-agent.nousresearch.com/docs/zh-Hans/getting-started/learning-path" target=_blank>探索官方学习路径 ↗</a></aside></main>
+<dialog id=pop><button aria-label=关闭 id=close onclick="pop.close()">✕</button><div id=panel></div></dialog>
+<script>
+const c=sky.getContext('2d');let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,t=0,w,h,mouse=0
+function box(x,y,a,b,color){c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),a,b)}
+function paint(){
+c.clearRect(0,0,w,h)
+for(let j=0;j<9;j++){let x=((j*97+t*.15)%(w+80))-60,y=8+j*19%51
+for(let i=0;i<5;i++)box(x+i*7,y-[2,6,10,7,3][i],12,[4,8,12,9,5][i],'#ffffffac')}
+for(let j=0;j<4;j++)for(let x=0;x<w;x+=2){
+let y=h-8-(3-j)*4-(Math.sin(x/20+j*3)+Math.sin(x/9+j)+2)*(4-j)*(.55+Math.pow(x/w,3)*2.8)
+box(x,y,2,h,['#98dadd','#65c6c0','#36aaa0','#197e77'][j])
+if(j==2&&x%6==0){for(let i=0;i<5;i++)box(x-i,y-10+i*3,i*2+1,4,'#36aaa0')}
+}
+for(let x=0;x<w;x++){let y=h-6-Math.round(8*Math.cos((x-w*.76)/31));box(x,y,1,22,'#4eb760');box(x,y,1,4,'#a9e665');if(x%7==0)box(x,y-2,1,4,'#83cf46');if(x%17==0)box(x,y-3,2,2,x%2?'white':'#ffda43')}
+let X=Math.round(w*.76),Y=h-17+Math.round(Math.sin(t*.13)*2),ink='#133948'
+c.save();c.translate(X,Y);function r(x,y,a,b,f){box(x,y,a,b,ink);box(x+1,y+1,a-2,b-2,f)}
+box(-19,1,38,2,'#27815b')
+r(-13,-20,26,19,'#c8e5ea');r(-12,-7,10,8,'white');r(2,-7,10,8,'white');r(-17,-19,7,13,'white');r(10,-19,7,13,'white')
+r(-1,-53,2,10,ink);r(-3,-56,6,6,'#ff982e')
+r(-18,-46,36,27,'white');box(-15,-47,30,3,ink);box(-15,-45,30,4,'white');box(-17,-24,34,4,'#bedbe6')
+r(-15,-40,30,17,'#153849');for(let x of [-8,5])box(x+mouse,-36,3,t%90<4?1:7,'#75ffe2')
+for(let x of [-21,16])r(x,-37,6,13,'#ff922b')
+r(-14,-21,28,6,'#ff9635');box(11,-18,13,4,'#f47927');box(21,-20,8,4,'#ff9931')
+r(-5,-13,10,5,ink);box(-3,-11,6,1,'#75ffe2')
+for(let [x,y] of [[-32,-38],[32,-49],[38,-27]]){box(x-2,y,5,1,'white');box(x,y-2,1,5,'white')}
+c.restore()}
+function resize(){w=sky.width=Math.round(sky.clientWidth/(innerWidth<610?2.65:innerWidth<850?3:4));h=sky.height=Math.round(w*sky.clientHeight/sky.clientWidth);paint()}
+onresize=resize;resize();sky.onpointermove=e=>mouse=Math.sign(e.clientX-innerWidth*.76)
+function motion(){sound.textContent=paused?'▶':'Ⅱ'}motion();sound.onclick=()=>{paused=!paused;motion()};setInterval(()=>{if(!paused&&!document.hidden){t++;paint()}},65)
+</script>
+<script>
+const lessons=[
+['安装 Hermes Agent','了解安装方式，在本机启动 Hermes。','Installation','getting-started/installation','打开官方安装指南，选择与你的操作系统匹配的安装方式。按说明完成安装，重新打开终端，输入 hermes 并回车。如果系统找不到命令，先检查安装是否完成，以及终端是否加载了新的 PATH。','我已在终端启动 Hermes，看到交互界面或初始设置提示。','在系统终端输入什么可以启动 Hermes？',['/help','hermes','config.yaml'],1,'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5','#0c946f'],
+['第一次对话','完成初始化和模型选择，向 Hermes 提出第一个问题。','Quickstart','zh-Hans/getting-started/quickstart','按照快速入门指南完成初始化，选择模型服务，按提示在本机完成认证。若使用教师提供的接口，可先看第 3 关。启动会话后问「用一句话解释智能体」，再追问「举个例子」。','我收到了与问题相关的回答，并成功追问。','怎样判断模型对话已经可用？',['收到针对提问的回答','只看到了输入框'],0,'M21 11a9 9 0 0 1-13 8l-5 2 1-6A9 9 0 1 1 21 11M8 11h.1m4 0h.1m4 0h.1','#3574df'],
+['配置模型 API','分清 Provider、Model、Base URL 和 API Key，接入教师提供的模型。','Providers / Model Configuration','integrations/providers','Provider 决定使用哪家服务及接口协议，Base URL 指向服务地址，Model 是具体模型标识，API Key 用于认证。依照教师提供的参数，在本机配置对应服务，核对地址和模型名，再发一条测试消息。密钥仅在本机认证流程中填写。','教师提供的模型已成功回复测试消息。','哪个字段指定服务地址？',['Provider','API Key','Base URL'],2,'M12 2 2 7l10 5 10-5zM2 12l10 5 10-5M2 17l10 5 10-5','#8656cf'],
+['掌握命令行','用 5 个斜杠命令查看模型、工具和上下文。','CLI','zh-Hans/user-guide/cli','在 Hermes 会话里输入 /help 查看命令说明，/model 查看或选择模型，/tools 查看工具，/status 查看当前状态，/context 查看上下文占用。试着在多轮对话前后对比上下文用量。','我能说出当前模型、可用工具和上下文使用情况。','想了解上下文占用，应输入哪个命令？',['/tools','/context','/model'],1,'M3 5h18v14H3zM7 9l3 3-3 3m6 0h4','#db731a'],
+['理解配置文件','找到 config.yaml 和 .env，区分普通配置与敏感信息。','Configuration','zh-Hans/user-guide/configuration','~ 表示用户主目录。在默认的 ~/.hermes/ 目录中查看 config.yaml 的层级和缩进，它适合保存模型选择等普通设置。.env 可保存 API Key 等敏感变量。分享配置前删除敏感值，不要把 .env 上传到公开仓库。','我找到了配置文件，能解释为什么密钥需要单独保管。','以下哪项需要保密？',['API Key','模型的公开名称'],0,'M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-6 2v4','#cb5487'],
+['工具调用实战','让 Hermes 读取文件、处理数据并写出结果。','Tools','zh-Hans/user-guide/features/tools','在空练习目录创建 scores.txt，分三行写入 70、80、90。请 Hermes「读取 scores.txt，使用 Terminal 计算平均值，把结果写入新文件 result.txt」。查看工具调用记录，核对操作范围后再批准。打开结果文件，检查平均值是否为 80。','我看到了读取和处理记录，并核对了 result.txt 中的结果。','哪项能证明结果已写入磁盘？',['助手说完成了','看到了计算公式','打开生成的文件并核对内容'],2,'M9 4H4v16h16v-5M9 15l2-5 8-8 3 3-8 8z','#1687a6']]
+let done=[]
+try{done=JSON.parse(localStorage.hermesSteps||'[]')}catch{}
+function next(){return lessons.findIndex((_,i)=>!done.includes(i))<0?0:lessons.findIndex((_,i)=>!done.includes(i))}
+function learn(){pathway.scrollIntoView({behavior:paused?'instant':'smooth'})}
+function render(){
+count.textContent='已完成 '+done.length+' / 6';bar.style.width=done.length/6*100+'%';start.textContent=done.length===6?'复习课程':done.length?'继续学习':'开始学习'
+grid.innerHTML=lessons.map(([name,desc,doc,,,,,,,icon,color],i)=>`<button class=card onclick="lesson(${i})"><div class=row><svg viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" style="background:${color}16"><path d="${icon}"/></svg><small style="color:${color}">${done.includes(i)?'✓ 已完成':'STEP 0'+(i+1)}</small></div><h3>${name}</h3><p>${desc}</p><footer>${doc}</footer></button>`).join('')}
+render()
+function show(html){panel.innerHTML=html;pop.showModal();pop.scrollTop=0}
+function lesson(i){
+let [name,,doc,url,body,test,q,options,key]=lessons[i]
+show(`<small>STEP 0${i+1} / 06</small><h2>${name}</h2><p>${body}</p><a target=_blank href="https://hermes-agent.nousresearch.com/docs/${url}">${doc} ↗</a>${i===3?'<button onclick="lab(3)">模拟练习</button>':''}<h3>随堂测验</h3><p>${q}</p>${options.map((o,j)=>`<button data-answer="${j}">${o}</button>`).join('')}<div id=feedback role=status></div><label><input type=checkbox id=check> ${test}</label><button disabled class=primary id=finish>确认完成</button>`)
+let correct=false
+function update(){finish.disabled=!(correct&&check.checked)}
+panel.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{correct=+b.dataset.answer===key;feedback.textContent=correct?'回答正确！完成实操后请勾选验收项。':'再读一下上面的说明，换个答案试试。';update()})
+check.onchange=update;finish.onclick=()=>{if(!done.includes(i))done.push(i);let note='进度已保存到当前浏览器。';try{localStorage.hermesSteps=JSON.stringify(done)}catch{note='浏览器未允许保存，进度仅本次有效。'}render();show(`<h2>✓ ${done.length===6?'全部通关！':name+' · 已完成'}</h2><p>${note}</p><button class=primary onclick="pop.close();learn()">查看进度</button> ${done.length<6?'<button onclick="lesson(next())">继续学习</button>':''}`)}}
+function lab(back){
+const commands={'/help':'/model  选择模型\n/tools  可用工具\n/status 会话状态\n/context 上下文占用','/model':'当前模型  demo-chat','/tools':'文件读取 · 文件写入 · Terminal','/status':'会话正常 · demo-chat · 3 个可用工具','/context':'已用 2,048 / 8,192 tokens（25%）'}
+show(`<h2>模拟终端</h2><p>点击或输入命令并回车。仅展示示例数据，不执行系统命令，请勿输入密钥。</p>${Object.keys(commands).map(k=>`<button data-cmd="${k}">${k}</button>`).join('')}<pre id=result aria-live=polite>Hermes › 输入 /help 开始</pre><form id=term><input id=line autocomplete=off placeholder="/help" aria-label="模拟命令"></form>${back===3?'<button onclick="lesson(3)">返回课程</button>':''}`)
+function run(k){result.textContent=Object.hasOwn(commands,k)?'Hermes › '+k+'\n'+commands[k]:'请选择上方的模拟命令';line.value=''}
+term.onsubmit=e=>{e.preventDefault();run(line.value.trim())};panel.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>run(b.dataset.cmd))}
+</script></html>
